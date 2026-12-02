@@ -23,11 +23,11 @@ final case class FirtoolBinary(path: File, version: String)
   *   - Reuse the version's cache, or download and verify a GitHub release
   */
 object Resolve {
-  @deprecated("Pass a project name: Resolve(\"chisel\", defaultVersion, verbose)", "next")
+  @deprecated("Pass a project name: Resolve(\"chisel\", defaultVersion, verbose)", "2.3.0")
   def apply(defaultVersion: String, verbose: Boolean = false): Either[String, FirtoolBinary] =
     apply("chisel", defaultVersion, verbose)
 
-  @deprecated("Pass a project name: Resolve(logger, \"chisel\", defaultVersion)", "next")
+  @deprecated("Pass a project name: Resolve(logger, \"chisel\", defaultVersion)", "2.3.0")
   def apply(logger: Logger, defaultVersion: String): Either[String, FirtoolBinary] =
     apply(logger, "chisel", defaultVersion)
 
@@ -37,9 +37,18 @@ object Resolve {
   def apply(projectName: String, defaultVersion: String, verbose: Boolean): Either[String, FirtoolBinary] =
     apply(if (verbose) Logger.debug else Logger.warn, projectName, defaultVersion)
 
-  /** Resolve firtool using `<project>.firtool.*` properties and `<PROJECT>_FIRTOOL_*` environment variables. */
+  /** Resolve firtool using `<project>.firtool.*` properties and `<PROJECT>_FIRTOOL_*` environment variables.
+    *
+    * @param projectName must start with an ASCII letter and contain only ASCII letters, digits, and underscores
+    *                    so that it forms valid system property and environment variable names
+    */
   def apply(logger: Logger, projectName: String, defaultVersion: String): Either[String, FirtoolBinary] =
-    new Resolver(projectName).resolve(logger, defaultVersion)
+    if (validProjectName(projectName)) new Resolver(projectName).resolve(logger, defaultVersion)
+    else Left(
+      s"Invalid project name '$projectName': must start with an ASCII letter and contain only ASCII letters, digits, and underscores"
+    )
+
+  private def validProjectName(name: String): Boolean = name.matches("^[A-Za-z][A-Za-z0-9_]*$")
 }
 
 private final class Resolver(projectName: String) {
@@ -380,7 +389,7 @@ object Main extends App {
     case v :: Nil => (false, v)
     case _ => usageErr()
   }
-  project.fold(Resolve(version, verbose))(Resolve(_, version, verbose)) match {
+  Resolve(project.getOrElse("chisel"), version, verbose) match {
     case Right(bin) => println(bin.path)
     case Left(err) =>
       System.err.println(err)

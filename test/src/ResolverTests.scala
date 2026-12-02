@@ -279,6 +279,14 @@ abstract class ResolverSuite(classpathProperty: String) extends TemporaryDirecto
     assert(result.err.contains(s"ACME_FIRTOOL_PATH ($missing) does not exist"), result.output)
   }
 
+  Seq("", "my-project", "1chisel", "acme.tools").foreach { name =>
+    directory.test(s"an invalid project name '$name' is rejected") { root =>
+      val s = sandbox(root)
+      val result = failed(s.launch(project = Some(name)))
+      assert(result.err.contains(s"Invalid project name '$name'"), result.output)
+    }
+  }
+
   directory.test("chisel.firtool.cache property takes precedence over CHISEL_FIRTOOL_CACHE") { root =>
     val s = sandbox(root)
     val propCache = root.resolve("prop-cache")

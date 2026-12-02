@@ -10,15 +10,16 @@ LLVM Firtool Native (`org.chipsalliance:llvm-firtool`) and FNDDS are **legacy** 
 ```scala
 import firtoolresolver.Resolve
 
-Resolve(projectName = "Acme", defaultVersion = "1.163.0") match {
+Resolve(projectName = "chisel", defaultVersion = "1.163.0") match {
   case Right(binary) => println(binary.path)
   case Left(error) => sys.error(error)
 }
 ```
 
-Use `Resolve("Acme", "1.163.0", verbose = true)` for debug logging or `Resolve(logger, "Acme", "1.163.0")` for a custom logger. The deprecated overloads without a project name behave as if you passed `"chisel"`.
+The project name determines the names of the [configuration](#configuration) settings. It must start with an ASCII letter and contain only ASCII letters, digits, and underscores.
+Use `Resolve("chisel", "1.163.0", verbose = true)` for debug logging or `Resolve(logger, "chisel", "1.163.0")` for a custom logger. The deprecated overloads without a project name behave as if you passed `"chisel"`.
 
-The command-line interface is `firtool-resolver [--project <name>] [-v] <version>`. Omitting `--project` keeps the historical Chisel settings. For example:
+The command-line interface is `firtool-resolver [--project <name>] [-v] <version>`. The project defaults to `chisel`. For example:
 
 ```sh
 cs launch --scala 2.13 org.chipsalliance::firtool-resolver:2.2.0 \
@@ -35,14 +36,14 @@ cs launch --scala 2.13 org.chipsalliance::firtool-resolver:2.2.0 \
 
 ### Configuration
 
-The project name is lowercased for system properties and uppercased for environment variables. For `Acme`, the keys are:
+Settings are read from `<project>.firtool.*` system properties and `<PROJECT>_FIRTOOL_*` environment variables, where the project name is lowercased for system properties and uppercased for environment variables. For project `chisel`, the keys are:
 
 | Setting | System property | Environment variable | Default |
 |---|---|---|---|
-| Executable directory | `acme.firtool.path` | `ACME_FIRTOOL_PATH` | Unset |
-| Version override | `acme.firtool.version` | `ACME_FIRTOOL_VERSION` | Caller's default version |
-| Release base URL / mirror | `acme.firtool.url` | `ACME_FIRTOOL_URL` | `https://github.com/llvm/circt/releases/download` |
-| Cache directory | `acme.firtool.cache` | `ACME_FIRTOOL_CACHE` | OS-specific firtool cache directory |
+| Executable directory | `chisel.firtool.path` | `CHISEL_FIRTOOL_PATH` | Unset |
+| Version override | `chisel.firtool.version` | `CHISEL_FIRTOOL_VERSION` | Caller's default version |
+| Release base URL / mirror | `chisel.firtool.url` | `CHISEL_FIRTOOL_URL` | `https://github.com/llvm/circt/releases/download` |
+| Cache directory | `chisel.firtool.cache` | `CHISEL_FIRTOOL_CACHE` | OS-specific firtool cache directory |
 
 Properties take precedence over the corresponding environment variables.
 
