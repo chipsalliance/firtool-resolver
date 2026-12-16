@@ -63,7 +63,7 @@ To use an internal web server (HTTP or HTTPS), an Artifactory generic remote, or
 | `macos-aarch64` | `firrtl-bin-macos-arm64.tar.gz` |
 | `windows-x64` | `firrtl-bin-windows-x64.zip` |
 
-GitHub fetching supports versions starting at **1.45.0**. Native macOS arm64 assets start at **1.144.0**; earlier versions fall back to macOS x64 through Rosetta. For versions older than **1.45.0**, provide a local binary or a legacy jar on the classpath.
+GitHub fetching supports versions starting at **1.45.0**. Native macOS arm64 assets start at **1.144.0**; earlier versions fall back to macOS x64 through Rosetta. CIRCT publishes macOS x64 assets only through **1.165.0**, so later versions on Intel Macs require a local binary in the configured executable directory. For versions older than **1.45.0**, provide a local binary or a legacy jar on the classpath.
 
 ### Development and release
 
